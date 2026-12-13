@@ -153,7 +153,7 @@ fn write_command_provider_config(lab: &Lab, home: &Path, name: &str, model: &str
         write_config(
             home,
             &format!(
-                "[models]\norder = [{name:?}]\n\n[models.{name}]\ncommand = [{command:?}, \"{{prompt}}\"]\nmodel = {model:?}\n"
+                "[models]\norder = [{name:?}]\n\n[models.{name}]\ncommand = [{command:?}]\nmodel = {model:?}\n"
             ),
         );
     }
