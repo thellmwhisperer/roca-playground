@@ -17,7 +17,8 @@ The existing `[models]` configuration and `roca model`, `roca models`, and
 only while the executable is installed. The plugin is an executable-only
 schema-1 package under La Roca's `docs/plugins.md` contract.
 
-Build and run the moved unit and acceptance tests with Go 1.25.5 or newer:
+Build, lint, verify the frozen test inventory, and run the standalone test suite
+with Rust 1.93.1 or newer (no Go toolchain or paired core checkout required):
 
 ```sh
 make check
@@ -25,11 +26,17 @@ make package
 roca plugin install ./dist/package
 ```
 
-`make` fetches the matching core source into `.worktrees/core`. For paired
-changes, use `make check CORE_DIR=<core-checkout>`. The module keeps La Roca's
-internal namespace so it can reuse the same read-only SQLite engine and wire
-formats without copying them. It is distributed as an executable, not a Go
-library. Provider tests use synthetic homes and local fake model servers.
+All unit and acceptance tests run via `cargo test --locked` using synthetic
+homes, bundled SQLite, fake local CLI scripts, and local loopback HTTP servers.
+`scripts/test-inventory.py` enforces that every active test from the original Go
+suite (`tests/port/inventory.tsv`) remains registered and unignored in `cargo test`.
+
+To build a release tarball for the current platform (`dist/roca-playground-v<version>-<platform>.tar.gz`
+with `plugin.json`, `roca-playground`, and `checksums.txt`):
+
+```sh
+./scripts/dist.sh
+```
 
 The plugin supports an opt-in delegation transport: pass `--transport` as its
 first argument, for example `roca-playground --transport playground "question"`.

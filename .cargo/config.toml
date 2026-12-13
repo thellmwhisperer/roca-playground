@@ -1,0 +1,4 @@
+[env]
+# SQLite FTS5 on Apple Silicon must round each multiply and add separately
+# so BM25 scoring stays deterministic across architectures.
+CFLAGS_aarch64_apple_darwin = "-ffp-contract=off"
