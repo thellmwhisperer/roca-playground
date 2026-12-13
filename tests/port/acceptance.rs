@@ -97,9 +97,7 @@ impl World {
         #[cfg(not(unix))]
         {
             let _ = unix_body;
-            self.lab.write(format!("bin/{name}.cmd"), win_body);
-            // Also create plain name so `look_path("codex")` finds it.
-            self.lab.write(format!("bin/{name}"), win_body)
+            self.lab.write(format!("bin/{name}.cmd"), win_body)
         }
     }
 
@@ -261,10 +259,16 @@ impl World {
         ctx.look_path = Some(Arc::new(move |name: &str| {
             let p = bin.join(name);
             if p.is_file() {
-                Ok(p.display().to_string())
-            } else {
-                Err("not found".into())
+                return Ok(p.display().to_string());
             }
+            #[cfg(windows)]
+            {
+                let cmd = bin.join(format!("{name}.cmd"));
+                if cmd.is_file() {
+                    return Ok(cmd.display().to_string());
+                }
+            }
+            Err("not found".into())
         }));
         let answer = if accept { b"y\nn\n" } else { b"n\nn\n" };
         let mut input = Cursor::new(answer.to_vec());

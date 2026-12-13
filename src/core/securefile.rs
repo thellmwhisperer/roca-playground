@@ -217,7 +217,10 @@ fn expect_file(
             || cur.ino() != orig.ino()
             || metadata_mode(&cur) != metadata_mode(orig);
         #[cfg(not(unix))]
-        let identity_changed = false;
+        let identity_changed = {
+            let _ = orig;
+            false
+        };
         if !cur.file_type().is_file() || identity_changed {
             return Err(changed_file_error(path));
         }

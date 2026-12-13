@@ -2405,17 +2405,20 @@ fn open_sqlite_connection(path: &str, read_only: bool) -> Result<Connection, Str
     ))
     .map_err(|e| format!("open the database {:?}: {e}", abs.display().to_string()))?;
 
-    let abs_s = abs.display().to_string();
-    for artifact in [
-        abs_s.clone(),
-        format!("{abs_s}-wal"),
-        format!("{abs_s}-shm"),
-    ] {
-        let p = Path::new(&artifact);
-        if let Ok(meta) = fs::metadata(p)
-            && (meta.permissions().mode() & 0o777) != 0o600
-        {
-            let _ = fs::set_permissions(p, fs::Permissions::from_mode(0o600));
+    #[cfg(unix)]
+    {
+        let abs_s = abs.display().to_string();
+        for artifact in [
+            abs_s.clone(),
+            format!("{abs_s}-wal"),
+            format!("{abs_s}-shm"),
+        ] {
+            let p = Path::new(&artifact);
+            if let Ok(meta) = fs::metadata(p)
+                && (meta.permissions().mode() & 0o777) != 0o600
+            {
+                let _ = fs::set_permissions(p, fs::Permissions::from_mode(0o600));
+            }
         }
     }
     Ok(conn)

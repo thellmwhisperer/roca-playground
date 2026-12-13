@@ -628,7 +628,12 @@ fn TestLookPathFindsAWellKnownBinWhenPATHMisses() {
     let mut env = EnvGuard::lock();
     let lab = Lab::new("lp-wk");
     let _bin = isolated_lookpath_home(&lab, &mut env);
-    let tool = lab.write_exec(".local/bin/cursor-agent", "#!/bin/sh\n");
+    let tool = lab.write_exec(
+        std::path::Path::new(".local")
+            .join("bin")
+            .join("cursor-agent"),
+        "#!/bin/sh\n",
+    );
 
     let got = look_path("cursor-agent").unwrap();
     assert_eq!(got, tool.display().to_string());
@@ -648,7 +653,10 @@ fn TestLookPathDoesNotReinterpretAnExplicitCommandPath() {
     let mut env = EnvGuard::lock();
     let lab = Lab::new("lp-explicit");
     let _bin = isolated_lookpath_home(&lab, &mut env);
-    lab.write_exec(".local/bin/claude", "#!/bin/sh\n");
+    lab.write_exec(
+        std::path::Path::new(".local").join("bin").join("claude"),
+        "#!/bin/sh\n",
+    );
     assert!(look_path("./claude").is_err());
 }
 

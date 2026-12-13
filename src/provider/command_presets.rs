@@ -99,6 +99,23 @@ fn is_executable_file(path: &Path) -> bool {
     }
 }
 
+fn find_executable_in_dir(dir: &Path, name: &str) -> Option<PathBuf> {
+    let candidate = dir.join(name);
+    if is_executable_file(&candidate) {
+        return Some(candidate);
+    }
+    #[cfg(windows)]
+    if Path::new(name).extension().is_none() {
+        for ext in ["exe", "cmd", "bat"] {
+            let with_ext = dir.join(format!("{name}.{ext}"));
+            if is_executable_file(&with_ext) {
+                return Some(with_ext);
+            }
+        }
+    }
+    None
+}
+
 fn find_on_path(name: &str) -> Result<String, String> {
     if name.contains('/') || name.contains('\\') {
         let p = Path::new(name);
@@ -111,13 +128,13 @@ fn find_on_path(name: &str) -> Result<String, String> {
     }
     let path_var = env::var("PATH").unwrap_or_default();
     for dir in env::split_paths(&path_var) {
-        let candidate = if dir.as_os_str().is_empty() {
-            PathBuf::from(".").join(name)
+        let base = if dir.as_os_str().is_empty() {
+            PathBuf::from(".")
         } else {
-            dir.join(name)
+            dir
         };
-        if is_executable_file(&candidate) {
-            return Ok(candidate.display().to_string());
+        if let Some(found) = find_executable_in_dir(&base, name) {
+            return Ok(found.display().to_string());
         }
     }
     Err(format!(
@@ -150,12 +167,12 @@ pub fn look_path(name: &str) -> Result<String, String> {
             "exec: {name:?}: executable file not found in $PATH"
         ));
     }
-    for candidate in [
-        Path::new(&home).join(".local").join("bin").join(name),
-        Path::new(&home).join("bin").join(name),
+    for dir in [
+        Path::new(&home).join(".local").join("bin"),
+        Path::new(&home).join("bin"),
     ] {
-        if is_executable_file(&candidate) {
-            return Ok(candidate.display().to_string());
+        if let Some(found) = find_executable_in_dir(&dir, name) {
+            return Ok(found.display().to_string());
         }
     }
     Err(format!(
